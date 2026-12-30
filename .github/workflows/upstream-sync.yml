@@ -1,0 +1,86 @@
+name: Upstream sync
+
+# Merges the latest upstream Homepage release tag into the launchly branch.
+# Clean merge -> build-verify -> push. Conflict -> open an issue, branch untouched.
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: launchly
+          fetch-depth: 0
+      - name: Fetch upstream and find latest release tag
+        id: upstream
+        run: |
+          git remote add upstream https://github.com/gethomepage/homepage.git
+          git fetch upstream --tags --quiet
+          TAG=$(git tag --list 'v*' --sort=-v:refname | head -n1)
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if git merge-base --is-ancestor "$TAG" HEAD; then
+            echo "uptodate=true" >> "$GITHUB_OUTPUT"
+            echo "Already contains $TAG, nothing to do."
+          else
+            echo "uptodate=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Merge upstream tag
+        id: merge
+        if: steps.upstream.outputs.uptodate == 'false'
+        run: |
+          git config user.name "launchly-sync[bot]"
+          git config user.email "launchly-sync@users.noreply.github.com"
+          if git merge --no-edit "${{ steps.upstream.outputs.tag }}"; then
+            echo "conflict=false" >> "$GITHUB_OUTPUT"
+          else
+            git merge --abort
+            echo "conflict=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Open issue on conflict
+        if: steps.merge.outputs.conflict == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const tag = "${{ steps.upstream.outputs.tag }}";
+            const title = `Upstream sync conflict: ${tag}`;
+            const existing = await github.rest.issues.listForRepo({
+              ...context.repo, state: "open", labels: "upstream-sync",
+            });
+            if (existing.data.some(i => i.title === title)) return;
+            await github.rest.issues.create({
+              ...context.repo,
+              title,
+              labels: ["upstream-sync"],
+              body: [
+                `Merging upstream Homepage \`${tag}\` into \`launchly\` conflicted.`,
+                "The branch was left untouched.",
+                "",
+                "Resolve locally:",
+                "```bash",
+                "git checkout launchly",
+                "git fetch upstream --tags",
+                `git merge ${tag}`,
+                "# resolve conflicts, build, then push",
+                "```",
+              ].join("\n"),
+            });
+      - name: Fail on conflict
+        if: steps.merge.outputs.conflict == 'true'
+        run: exit 1
+      - name: Build verify
+        if: steps.upstream.outputs.uptodate == 'false' && steps.merge.outputs.conflict == 'false'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+      - name: Push merged branch
+        if: steps.upstream.outputs.uptodate == 'false' && steps.merge.outputs.conflict == 'false'
+        run: git push origin launchly
