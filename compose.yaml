@@ -1,0 +1,15 @@
+services:
+  launchly:
+    image: ghcr.io/samgrande/launchly:latest
+    container_name: launchly
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./config:/app/config
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC # set your timezone, e.g. Asia/Kolkata
+      # Restrict to the hostnames/IPs you actually use instead of *:
+      - HOMEPAGE_ALLOWED_HOSTS=*

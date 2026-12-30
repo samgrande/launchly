@@ -368,12 +368,12 @@ function Home({ initialSettings }) {
   return (
     <>
       <Head>
-        <title>{initialSettings.title || "Homepage"}</title>
+        <title>{initialSettings.title || "Launchly"}</title>
         <meta
           name="description"
           content={
             initialSettings.description ||
-            "A highly customizable homepage (or startpage / application dashboard) with Docker and service API integrations."
+            "Launchly: a self-hosted dashboard with edit mode, notes and Docker/service integrations. Fork of Homepage."
           }
         />
         {settings.disableIndexing && <meta name="robots" content="noindex, nofollow" />}

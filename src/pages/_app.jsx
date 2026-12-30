@@ -10,6 +10,7 @@ import { ColorProvider } from "utils/contexts/color";
 import { SettingsProvider } from "utils/contexts/settings";
 import { TabProvider } from "utils/contexts/tab";
 import { ThemeProvider } from "utils/contexts/theme";
+import LaunchlyAssets from "launchly/LaunchlyAssets";
 
 import nextI18nextConfig from "../../next-i18next.config";
 
@@ -89,6 +90,7 @@ function MyApp({ Component, pageProps }) {
           <ThemeProvider>
             <SettingsProvider>
               <TabProvider>
+                <LaunchlyAssets />
                 <Component {...pageProps} />
               </TabProvider>
             </SettingsProvider>

@@ -1,0 +1,45 @@
+#page_wrapper,
+#inner_wrapper {
+  background-color: transparent !important;
+}
+
+#__next {
+  position: relative !important;
+  z-index: 1 !important;
+  background: transparent !important;
+}
+
+.ascii-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: color-mix(in srgb, var(--accent, #94a3b8) 62%, var(--md-sys-color-on-surface, #e6e0e9));
+  font-family: "Geist Mono", "JetBrains Mono", "Cascadia Code", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: var(--ascii-bg-cell, 12px);
+  font-weight: 500;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: pre;
+  opacity: var(--ascii-bg-opacity, 0.15);
+  text-shadow: 0 0 0.6px currentColor;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.35) 6vh, #000 18vh);
+  mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.35) 6vh, #000 18vh);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ascii-background {
+    opacity: calc(var(--ascii-bg-opacity, 0.15) * 0.8);
+  }
+}

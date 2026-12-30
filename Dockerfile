@@ -32,12 +32,12 @@ RUN if [ "$CI" != "true" ]; then \
 # =========================
 FROM node:24-alpine AS runner
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
-LABEL org.opencontainers.image.title="Homepage"
-LABEL org.opencontainers.image.description="A self-hosted services landing page, with docker and service integrations."
-LABEL org.opencontainers.image.url="https://github.com/gethomepage/homepage"
-LABEL org.opencontainers.image.documentation='https://github.com/gethomepage/homepage/wiki'
-LABEL org.opencontainers.image.source='https://github.com/gethomepage/homepage'
-LABEL org.opencontainers.image.licenses='Apache-2.0'
+LABEL org.opencontainers.image.title="Launchly"
+LABEL org.opencontainers.image.description="Launchly: self-hosted dashboard with edit mode and notes. Fork of Homepage."
+LABEL org.opencontainers.image.url="https://github.com/samgrande/launchly"
+LABEL org.opencontainers.image.documentation='https://github.com/samgrande/launchly#readme'
+LABEL org.opencontainers.image.source='https://github.com/samgrande/launchly'
+LABEL org.opencontainers.image.licenses='GPL-3.0'
 
 # Setup
 WORKDIR /app
