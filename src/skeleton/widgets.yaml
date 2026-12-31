@@ -1,12 +1,20 @@
 ---
 # For configuration options and examples, please see:
 # https://gethomepage.dev/configs/info-widgets/
+# Launchly styles the first datetime widget as the big clock and the
+# second as the date line under it, so keep both.
 
 - resources:
     cpu: true
     memory: true
     disk: /
 
-- search:
-    provider: duckduckgo
-    target: _blank
+- datetime:
+    text_size: xl
+    format:
+      timeStyle: short
+
+- datetime:
+    text_size: sm
+    format:
+      dateStyle: long

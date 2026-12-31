@@ -147,7 +147,7 @@
 
   const discover = () => {
     const found = [];
-    for (const item of qa("#layout-groups li.service[data-name]")) {
+    for (const item of qa(":is(#layout-groups, #services) li.service[data-name]")) {
       found.push({ id: `service:${item.dataset.name}`, el: item, name: item.dataset.name, type: "service" });
     }
     const notes = q("#notes-widget");
@@ -411,7 +411,7 @@
   const ensureGrid = () => {
     const container = q("#inner_wrapper > .container");
     const info = q("#information-widgets");
-    const services = q("#layout-groups");
+    const services = q(":is(#layout-groups, #services)");
     if (!container || !info || !services) return null;
     let grid = q("#dashboard-grid");
     if (!grid) {

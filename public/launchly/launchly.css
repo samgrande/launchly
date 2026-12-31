@@ -262,7 +262,7 @@ body {
   justify-content: flex-start !important;
 }
 
-#information-widgets-right .information-widget-datetime:first-child {
+#information-widgets-right .information-widget-datetime.launchly-clock {
   margin-bottom: 2px !important;
 }
 
@@ -280,28 +280,29 @@ body {
   text-transform: uppercase !important;
 }
 
-#information-widgets-right .information-widget-datetime:first-child span {
+#information-widgets-right .information-widget-datetime.launchly-clock span {
   padding: 0 !important;
   color: var(--md-sys-color-on-surface) !important;
   font-family: var(--font-display) !important;
-  font-size: clamp(4.5rem, 9.2vw, 8rem) !important;
+  font-size: clamp(3.5rem, 7.2vw, 7rem) !important;
   font-weight: 400 !important;
   line-height: 0.98 !important;
   letter-spacing: -0.02em !important;
-  text-wrap: nowrap;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 
-#information-widgets-right .information-widget-datetime:nth-child(2) {
+#information-widgets-right .information-widget-datetime.launchly-date {
   align-self: flex-start !important;
   margin-top: 6px !important;
   padding-left: 0 !important;
 }
 
-#information-widgets-right .information-widget-datetime:nth-child(2) > div {
+#information-widgets-right .information-widget-datetime.launchly-date > div {
   justify-content: flex-start !important;
 }
 
-#information-widgets-right .information-widget-datetime:nth-child(2) span {
+#information-widgets-right .information-widget-datetime.launchly-date span {
   display: block !important;
   color: var(--md-sys-color-on-surface-variant) !important;
   font-family: var(--font-ui) !important;
@@ -578,7 +579,7 @@ html.light .information-widget-resource {
   visibility: hidden;
 }
 
-#layout-groups {
+:is(#layout-groups, #services) {
   display: grid !important;
   flex-shrink: 0;
   grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
@@ -587,7 +588,7 @@ html.light .information-widget-resource {
   margin: 24px !important;
 }
 
-#layout-groups .services-group > div,
+:is(#layout-groups, #services) .services-group > div,
 .services-group,
 .services-group > div[id^="headlessui-disclosure-panel"],
 .services-list {
@@ -1002,7 +1003,7 @@ html.light .meta-row {
   display: none !important;
 }
 
-#layout-groups.is-searching .service {
+:is(#layout-groups, #services).is-searching .service {
   grid-column: span 4 !important;
   grid-row: auto !important;
 }
@@ -1326,12 +1327,12 @@ a {
     margin-right: 16px !important;
   }
 
-  #layout-groups {
+  :is(#layout-groups, #services) {
     gap: 16px !important;
     margin: 16px !important;
   }
 
-  #layout-groups.is-searching .service {
+  :is(#layout-groups, #services).is-searching .service {
     grid-column: span 6 !important;
   }
 }
@@ -1343,7 +1344,7 @@ a {
     border-radius: 24px !important;
   }
 
-  #information-widgets-right .information-widget-datetime:first-child span {
+  #information-widgets-right .information-widget-datetime.launchly-clock span {
     font-size: clamp(3.75rem, 18vw, 5.5rem) !important;
   }
 
@@ -1355,7 +1356,7 @@ a {
     display: none;
   }
 
-  #layout-groups {
+  :is(#layout-groups, #services) {
     grid-template-columns: minmax(0, 1fr) !important;
     margin: 16px !important;
     gap: 16px !important;
@@ -1366,7 +1367,7 @@ a {
   .services-list > li[data-name="Uptime Kuma"],
   .services-list > li[data-name="FileBrowser"],
   .services-list > li[data-name="Syncthing"],
-  #layout-groups.is-searching .service {
+  :is(#layout-groups, #services).is-searching .service {
     grid-column: 1 / -1 !important;
     grid-row: auto !important;
   }
@@ -1431,7 +1432,7 @@ a {
     flex-basis: calc(50% - 4px) !important;
   }
 
-  #layout-groups.is-searching .service {
+  :is(#layout-groups, #services).is-searching .service {
     grid-column: 1 / -1 !important;
   }
 }
@@ -1446,11 +1447,11 @@ a {
     gap: 16px !important;
   }
 
-  #information-widgets-right .information-widget-datetime:first-child span {
+  #information-widgets-right .information-widget-datetime.launchly-clock span {
     font-size: clamp(4rem, 8.4vw, 6.75rem) !important;
   }
 
-  #layout-groups {
+  :is(#layout-groups, #services) {
     margin-top: 16px !important;
     margin-bottom: 16px !important;
   }
@@ -1482,7 +1483,7 @@ a {
     gap: 16px !important;
   }
 
-  #information-widgets-right .information-widget-datetime:first-child span {
+  #information-widgets-right .information-widget-datetime.launchly-clock span {
     font-size: clamp(3.75rem, 7.4vw, 5.75rem) !important;
   }
 
@@ -1502,7 +1503,7 @@ a {
     height: 42px;
   }
 
-  #layout-groups {
+  :is(#layout-groups, #services) {
     margin-top: 16px !important;
     margin-bottom: 16px !important;
   }
@@ -1551,7 +1552,7 @@ a {
 }
 
 @media (max-height: 720px) and (min-width: 761px) {
-  #layout-groups {
+  :is(#layout-groups, #services) {
     gap: 16px !important;
   }
 
@@ -1559,7 +1560,7 @@ a {
     padding: 12px 16px !important;
   }
 
-  #information-widgets-right .information-widget-datetime:first-child span {
+  #information-widgets-right .information-widget-datetime.launchly-clock span {
     font-size: clamp(3.25rem, 6.5vw, 4.75rem) !important;
   }
 

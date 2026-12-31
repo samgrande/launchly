@@ -75,10 +75,13 @@
   };
 
   const apply = () => {
-    const clock = document.querySelector(
+    const datetimes = document.querySelectorAll(
       "#information-widgets-right .information-widget-datetime"
     );
+    const clock = datetimes[0];
     if (!clock) return;
+    clock.classList.add("launchly-clock");
+    if (datetimes[1]) datetimes[1].classList.add("launchly-date");
 
     let greeting = clock.querySelector(":scope > .homepage-greeting");
     if (!greeting) {
@@ -384,7 +387,7 @@
   };
 
   const ensureServiceHitareas = () => {
-    for (const item of qa("#layout-groups li.service[data-name]")) {
+    for (const item of qa(":is(#layout-groups, #services) li.service[data-name]")) {
       const card = q(".service-card", item);
       const href = card && getServiceHref(card);
       if (!card || !href) continue;
@@ -408,7 +411,7 @@
   const ensureQuickLinks = () => {
     const nav = q(".quick-links");
     if (!nav) return;
-    const items = qa("#layout-groups li.service[data-name]")
+    const items = qa(":is(#layout-groups, #services) li.service[data-name]")
       .map((item) => {
         const href = q(".service-title a[href]", item)?.getAttribute("href") || "";
         return { name: item.dataset.name, href };
@@ -436,7 +439,7 @@
 
   const ensureSearch = () => {
     const widgets = q("#widgets-wrap");
-    const services = q("#layout-groups");
+    const services = q(":is(#layout-groups, #services)");
     if (!widgets || !services) return;
 
     let tools = q(".hero-utilities", widgets);
@@ -476,7 +479,7 @@
           return;
         }
         if (event.key !== "Enter") return;
-        const first = qa("#layout-groups li.service:not(.search-hidden) .service-title a[href]")[0];
+        const first = qa(":is(#layout-groups, #services) li.service:not(.search-hidden) .service-title a[href]")[0];
         if (first) window.open(first.href, "_blank", "noopener,noreferrer");
       });
     }
@@ -515,7 +518,7 @@
   };
 
   const applySearch = (rawQuery) => {
-    const services = q("#layout-groups");
+    const services = q(":is(#layout-groups, #services)");
     if (!services) return;
     const query = rawQuery.trim().toLowerCase();
     let visible = 0;
@@ -881,7 +884,7 @@
     }
 
     const grid = q("#dashboard-grid");
-    const services = q("#layout-groups");
+    const services = q(":is(#layout-groups, #services)");
     if (grid) {
       if (widget.parentElement !== grid) {
         grid.insertBefore(widget, services && services.parentElement === grid ? services : null);
@@ -956,8 +959,8 @@
   let done = false;
 
   const isReady = () => {
-    const cards = document.querySelectorAll("#layout-groups li.service .service-card").length;
-    const values = document.querySelectorAll("#layout-groups .service-block-value, #layout-groups .resource-value").length;
+    const cards = document.querySelectorAll(":is(#layout-groups, #services) li.service .service-card").length;
+    const values = document.querySelectorAll(":is(#layout-groups, #services) .service-block-value, :is(#layout-groups, #services) .resource-value").length;
     return cards >= 3 && values >= 3;
   };
 
