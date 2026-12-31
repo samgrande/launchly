@@ -4,6 +4,14 @@
 
   const STORAGE_KEY = "homepageDashboardLayoutV1";
   const API_URL = "/api/dashboard-layout";
+  const apiHeaders = (extra = {}) => {
+    const headers = { ...extra };
+    try {
+      const token = localStorage.getItem("launchly-api-token");
+      if (token) headers["x-launchly-token"] = token;
+    } catch {}
+    return headers;
+  };
   const GRID_COLUMNS = 12;
   const PALETTE = ["slate", "red", "amber", "green", "teal", "blue", "violet", "pink"];
   const ERROR_TEXT = /\b(api error|failed to|unavailable|offline|cannot connect|connection refused|timeout|timed out)\b/i;
@@ -139,7 +147,7 @@
 
   const discover = () => {
     const found = [];
-    for (const item of qa("#services li.service[data-name]")) {
+    for (const item of qa("#layout-groups li.service[data-name]")) {
       found.push({ id: `service:${item.dataset.name}`, el: item, name: item.dataset.name, type: "service" });
     }
     const notes = q("#notes-widget");
@@ -403,7 +411,7 @@
   const ensureGrid = () => {
     const container = q("#inner_wrapper > .container");
     const info = q("#information-widgets");
-    const services = q("#services");
+    const services = q("#layout-groups");
     if (!container || !info || !services) return null;
     let grid = q("#dashboard-grid");
     if (!grid) {
@@ -1022,7 +1030,7 @@
     try {
       await fetch(API_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: apiHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify(payload),
       });
     } catch {}
@@ -1040,7 +1048,7 @@
   const loadSaved = async () => {
     let incoming = readLocal();
     try {
-      const response = await fetch(API_URL, { cache: "no-store" });
+      const response = await fetch(API_URL, { cache: "no-store", headers: apiHeaders() });
       if (response.ok) incoming = await response.json();
     } catch {}
     const normalized = normalize(incoming);

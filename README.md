@@ -10,7 +10,9 @@ and Kubernetes integrations, bookmarks and YAML configuration work as they do
 upstream; Launchly adds its own layer on top. Upstream fixes are merged in
 regularly (see [Upstream sync](#upstream-sync)).
 
-<!-- Screenshot placeholder: add a screenshot of the dashboard here. -->
+![Launchly dashboard](docs/screenshots/dashboard.png)
+
+![Launchly edit mode](docs/screenshots/edit-mode.png)
 
 ## What Launchly adds
 
@@ -75,6 +77,26 @@ and layout. Run Launchly on a trusted network, behind a VPN, or behind a
 reverse proxy with authentication. Do not expose it directly to the
 internet as-is.
 
+Optionally, set a shared secret for those two endpoints:
+
+```yaml
+    environment:
+      - LAUNCHLY_API_TOKEN=choose-a-long-random-token
+```
+
+When `LAUNCHLY_API_TOKEN` is set (and Homepage authentication is off),
+requests must present it as `Authorization: Bearer <token>` or an
+`x-launchly-token` header, otherwise they get `401`. In the browser, store
+the token once per device from the developer console:
+
+```js
+localStorage.setItem("launchly-api-token", "choose-a-long-random-token")
+```
+
+The notes widget and edit mode then send it automatically. This is a
+shared secret, not per-user auth: anyone with the token (or access to a
+browser that has it stored) can read and write notes and layout.
+
 ## Upstream sync
 
 The `dev` branch mirrors upstream Homepage untouched. Launchly's changes
@@ -105,7 +127,8 @@ pnpm test
   by Pawan-webdeveloper, MIT (see `public/launchly/ascii/LICENSE`).
 - [GridStack](https://gridstackjs.com/) for the edit-mode grid, MIT (see
   `public/launchly/editmode/LICENSE`).
-- Fonts: Bagel Fat One and Inter, loaded from Google Fonts.
+- Fonts: Bagel Fat One and Inter, self-hosted in `public/launchly/fonts/`
+  (SIL Open Font License 1.1; see the LICENSE files in that folder).
 
 ## License
 

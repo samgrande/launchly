@@ -1,4 +1,36 @@
-@import url('https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Inter:wght@400;500;600;700&display=swap');
+/* Self-hosted fonts (SIL OFL 1.1, see fonts/LICENSE-*.txt). Latin + latin-ext subsets. */
+@font-face {
+  font-family: "Bagel Fat One";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/launchly/fonts/bagel-fat-one-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Bagel Fat One";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/launchly/fonts/bagel-fat-one-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/launchly/fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/launchly/fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 :root {
   color-scheme: dark;
@@ -546,7 +578,7 @@ html.light .information-widget-resource {
   visibility: hidden;
 }
 
-#services {
+#layout-groups {
   display: grid !important;
   flex-shrink: 0;
   grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
@@ -555,7 +587,7 @@ html.light .information-widget-resource {
   margin: 24px !important;
 }
 
-#services .services-group > div,
+#layout-groups .services-group > div,
 .services-group,
 .services-group > div[id^="headlessui-disclosure-panel"],
 .services-list {
@@ -970,7 +1002,7 @@ html.light .meta-row {
   display: none !important;
 }
 
-#services.is-searching .service {
+#layout-groups.is-searching .service {
   grid-column: span 4 !important;
   grid-row: auto !important;
 }
@@ -1294,12 +1326,12 @@ a {
     margin-right: 16px !important;
   }
 
-  #services {
+  #layout-groups {
     gap: 16px !important;
     margin: 16px !important;
   }
 
-  #services.is-searching .service {
+  #layout-groups.is-searching .service {
     grid-column: span 6 !important;
   }
 }
@@ -1323,7 +1355,7 @@ a {
     display: none;
   }
 
-  #services {
+  #layout-groups {
     grid-template-columns: minmax(0, 1fr) !important;
     margin: 16px !important;
     gap: 16px !important;
@@ -1334,7 +1366,7 @@ a {
   .services-list > li[data-name="Uptime Kuma"],
   .services-list > li[data-name="FileBrowser"],
   .services-list > li[data-name="Syncthing"],
-  #services.is-searching .service {
+  #layout-groups.is-searching .service {
     grid-column: 1 / -1 !important;
     grid-row: auto !important;
   }
@@ -1399,7 +1431,7 @@ a {
     flex-basis: calc(50% - 4px) !important;
   }
 
-  #services.is-searching .service {
+  #layout-groups.is-searching .service {
     grid-column: 1 / -1 !important;
   }
 }
@@ -1418,7 +1450,7 @@ a {
     font-size: clamp(4rem, 8.4vw, 6.75rem) !important;
   }
 
-  #services {
+  #layout-groups {
     margin-top: 16px !important;
     margin-bottom: 16px !important;
   }
@@ -1470,7 +1502,7 @@ a {
     height: 42px;
   }
 
-  #services {
+  #layout-groups {
     margin-top: 16px !important;
     margin-bottom: 16px !important;
   }
@@ -1519,7 +1551,7 @@ a {
 }
 
 @media (max-height: 720px) and (min-width: 761px) {
-  #services {
+  #layout-groups {
     gap: 16px !important;
   }
 

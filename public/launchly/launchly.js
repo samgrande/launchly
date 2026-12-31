@@ -210,6 +210,14 @@
   const CPU_MAX_POINTS = 30;
   const QBT_MAX_POINTS = 30;
   const NOTES_API = "/api/notes";
+  const apiHeaders = (extra = {}) => {
+    const headers = { ...extra };
+    try {
+      const token = localStorage.getItem("launchly-api-token");
+      if (token) headers["x-launchly-token"] = token;
+    } catch {}
+    return headers;
+  };
   const NOTES_KEY = "homepageNotesV1";
   const cpuHistory = [];
   const downloadHistory = [];
@@ -376,7 +384,7 @@
   };
 
   const ensureServiceHitareas = () => {
-    for (const item of qa("#services li.service[data-name]")) {
+    for (const item of qa("#layout-groups li.service[data-name]")) {
       const card = q(".service-card", item);
       const href = card && getServiceHref(card);
       if (!card || !href) continue;
@@ -400,7 +408,7 @@
   const ensureQuickLinks = () => {
     const nav = q(".quick-links");
     if (!nav) return;
-    const items = qa("#services li.service[data-name]")
+    const items = qa("#layout-groups li.service[data-name]")
       .map((item) => {
         const href = q(".service-title a[href]", item)?.getAttribute("href") || "";
         return { name: item.dataset.name, href };
@@ -428,7 +436,7 @@
 
   const ensureSearch = () => {
     const widgets = q("#widgets-wrap");
-    const services = q("#services");
+    const services = q("#layout-groups");
     if (!widgets || !services) return;
 
     let tools = q(".hero-utilities", widgets);
@@ -440,7 +448,7 @@
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z"></path>
           </svg>
-          <input type="search" placeholder="Search services" aria-label="Search services" autocomplete="off" spellcheck="false" aria-controls="services">
+          <input type="search" placeholder="Search services" aria-label="Search services" autocomplete="off" spellcheck="false" aria-controls="layout-groups">
           <kbd aria-hidden="true">/</kbd>
         </label>
         <nav class="quick-links" aria-label="Quick links"></nav>
@@ -468,7 +476,7 @@
           return;
         }
         if (event.key !== "Enter") return;
-        const first = qa("#services li.service:not(.search-hidden) .service-title a[href]")[0];
+        const first = qa("#layout-groups li.service:not(.search-hidden) .service-title a[href]")[0];
         if (first) window.open(first.href, "_blank", "noopener,noreferrer");
       });
     }
@@ -507,7 +515,7 @@
   };
 
   const applySearch = (rawQuery) => {
-    const services = q("#services");
+    const services = q("#layout-groups");
     if (!services) return;
     const query = rawQuery.trim().toLowerCase();
     let visible = 0;
@@ -757,7 +765,7 @@
     try {
       const response = await fetch(NOTES_API, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: apiHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ notes }),
       });
       if (!response.ok) throw new Error("save failed");
@@ -787,7 +795,7 @@
     try {
       fetch(NOTES_API, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: apiHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ notes }),
         keepalive: true,
       });
@@ -807,7 +815,7 @@
       updateNotesMeta();
     }
     try {
-      const response = await fetch(NOTES_API, { cache: "no-store" });
+      const response = await fetch(NOTES_API, { cache: "no-store", headers: apiHeaders() });
       if (!response.ok) throw new Error("read failed");
       const data = await response.json();
       serverNotes = typeof data?.notes === "string" ? data.notes : "";
@@ -873,7 +881,7 @@
     }
 
     const grid = q("#dashboard-grid");
-    const services = q("#services");
+    const services = q("#layout-groups");
     if (grid) {
       if (widget.parentElement !== grid) {
         grid.insertBefore(widget, services && services.parentElement === grid ? services : null);
@@ -948,8 +956,8 @@
   let done = false;
 
   const isReady = () => {
-    const cards = document.querySelectorAll("#services li.service .service-card").length;
-    const values = document.querySelectorAll("#services .service-block-value, #services .resource-value").length;
+    const cards = document.querySelectorAll("#layout-groups li.service .service-card").length;
+    const values = document.querySelectorAll("#layout-groups .service-block-value, #layout-groups .resource-value").length;
     return cards >= 3 && values >= 3;
   };
 

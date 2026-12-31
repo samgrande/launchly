@@ -1,9 +1,9 @@
-import { withAuth } from "utils/auth";
+import { withLaunchlyAuth } from "launchly/api-auth";
 import { LAYOUT_FILE, readJsonFile, validateLayout, writeJsonFileAtomic } from "launchly/store";
 
-// Launchly edit-mode layout persistence. Wrapped in upstream withAuth
-// (allowed-host + optional NextAuth); no auth of its own when that is off: run behind a
-// trusted network, VPN, or reverse-proxy auth (see README security note).
+// Launchly edit-mode layout persistence. Wrapped in withLaunchlyAuth:
+// upstream withAuth (allowed-host + optional NextAuth) plus an optional
+// LAUNCHLY_API_TOKEN gate (see README security note).
 function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
@@ -35,4 +35,4 @@ function handler(req, res) {
   }
 }
 
-export default withAuth(handler);
+export default withLaunchlyAuth(handler);

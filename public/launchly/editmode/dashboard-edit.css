@@ -19,7 +19,7 @@ body.dashboard-grid-ready #dashboard-grid {
   padding: 24px !important;
 }
 
-body.dashboard-grid-ready #services,
+body.dashboard-grid-ready #layout-groups,
 body.dashboard-grid-ready .services-group,
 body.dashboard-grid-ready .services-group > div,
 body.dashboard-grid-ready .services-list {
@@ -167,7 +167,7 @@ body.dashboard-grid-ready #dashboard-grid .dashboard-item .sparkline-svg {
   margin-top: 6px !important;
 }
 
-body.dashboard-grid-ready #services .search-empty {
+body.dashboard-grid-ready #layout-groups .search-empty {
   grid-column: 1 / -1 !important;
 }
 
