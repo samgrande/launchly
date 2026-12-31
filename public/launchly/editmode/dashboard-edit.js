@@ -125,7 +125,7 @@
 
   const defaultSettings = () => ({
     theme: currentTheme(),
-    glass: { transparency: 70, blur: 8 },
+    glass: { transparency: 15, blur: 0 },
     availableOnly: false,
     hidden: [],
     mobileOrder: [],
@@ -214,19 +214,29 @@
     const sourceSettings = source.settings && typeof source.settings === "object" ? source.settings : {};
     const sourceGlass = sourceSettings.glass && typeof sourceSettings.glass === "object" ? sourceSettings.glass : {};
     const legacyOpacity = Number(sourceGlass.opacity);
-    const savedTransparency =
+    let savedTransparency =
       sourceGlass.transparency != null
         ? Number(sourceGlass.transparency)
         : Number.isFinite(legacyOpacity)
           ? 100 - legacyOpacity
           : settings.glass.transparency;
+    let savedBlur = Number(sourceGlass.blur ?? settings.glass.blur);
+    // Migrate old defaults (transparency 70 / blur 8) to new denser defaults.
+    // Explicit user choices are preserved because they differ from the old defaults.
+    const looksLikeOldDefault =
+      (savedTransparency === 70 && (savedBlur === 8 || !Number.isFinite(savedBlur))) ||
+      (sourceGlass.transparency == null && !Number.isFinite(legacyOpacity));
+    if (looksLikeOldDefault) {
+      savedTransparency = 15;
+      savedBlur = 0;
+    }
     settings.theme = currentTheme();
     settings.glass.transparency = clamp(
       Number.isFinite(savedTransparency) ? savedTransparency : settings.glass.transparency,
-      10,
+      0,
       95,
     );
-    settings.glass.blur = clamp(Number(sourceGlass.blur ?? settings.glass.blur) || settings.glass.blur, 0, 24);
+    settings.glass.blur = clamp(Number.isFinite(savedBlur) ? savedBlur : 0, 0, 24);
     settings.availableOnly = sourceSettings.availableOnly === true;
     settings.hidden = Array.isArray(sourceSettings.hidden)
       ? sourceSettings.hidden.filter((id) => state.items.some((item) => item.id === id))
@@ -766,13 +776,13 @@
         <div class="dashboard-edit-controls-inner">
           <div class="edit-slider" title="Card transparency">
             <label for="edit-glass-transparency">Transparency</label>
-            <input id="edit-glass-transparency" type="range" min="10" max="95" step="1" data-glass-transparency>
-            <output data-glass-transparency-value>70%</output>
+            <input id="edit-glass-transparency" type="range" min="0" max="95" step="1" data-glass-transparency>
+            <output data-glass-transparency-value>15%</output>
           </div>
           <div class="edit-slider" title="Card blur">
             <label for="edit-glass-blur">Blur</label>
             <input id="edit-glass-blur" type="range" min="0" max="24" step="1" data-glass-blur>
-            <output data-glass-blur-value>8px</output>
+            <output data-glass-blur-value>0px</output>
           </div>
           ${createButton("dashboard-widgets-button", "Widgets", ICONS.layers, { data: { editOnly: "true" } }).outerHTML}
           ${createButton("dashboard-save-button", "Save layout", ICONS.save, { data: { editOnly: "true", editSave: "true" } }).outerHTML}
@@ -833,8 +843,8 @@
   };
 
   const applyGlass = (immediate = false) => {
-    const alpha = 100 - state.settings.glass.transparency;
-    const hoverAlpha = Math.min(95, alpha + 10);
+    const alpha = clamp(100 - state.settings.glass.transparency, 5, 100);
+    const hoverAlpha = Math.min(100, alpha + 7);
     const root = document.documentElement;
     root.style.setProperty("--card-alpha", `${alpha}%`);
     root.style.setProperty("--card-hover-alpha", `${hoverAlpha}%`);

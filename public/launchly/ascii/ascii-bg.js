@@ -482,7 +482,7 @@
   const DEFAULTS = {
     enabled: true,
     animals: DEFAULT_ANIMALS,
-    opacity: 0.15,
+    opacity: 0.22,
     speed: 1,
     cell: 12,
     fps: 9,

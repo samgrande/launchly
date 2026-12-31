@@ -29,7 +29,7 @@
   line-height: 1;
   letter-spacing: 0;
   white-space: pre;
-  opacity: var(--ascii-bg-opacity, 0.15);
+  opacity: var(--ascii-bg-opacity, 0.22);
   text-shadow: 0 0 0.6px currentColor;
   pointer-events: none;
   user-select: none;
@@ -40,6 +40,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ascii-background {
-    opacity: calc(var(--ascii-bg-opacity, 0.15) * 0.8);
+    opacity: calc(var(--ascii-bg-opacity, 0.22) * 0.8);
   }
 }

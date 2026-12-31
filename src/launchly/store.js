@@ -40,14 +40,20 @@ export function validateLayout(input) {
       : [];
 
   const legacyOpacity = Number(glass.opacity);
-  const savedTransparency =
-    glass.transparency != null ? Number(glass.transparency) : Number.isFinite(legacyOpacity) ? 100 - legacyOpacity : 70;
+  let savedTransparency =
+    glass.transparency != null ? Number(glass.transparency) : Number.isFinite(legacyOpacity) ? 100 - legacyOpacity : 15;
+  let savedBlur = glass.blur != null ? Number(glass.blur) : 0;
+  // Migrate old defaults to new denser defaults.
+  if (savedTransparency === 70 && (savedBlur === 8 || !Number.isFinite(savedBlur))) {
+    savedTransparency = 15;
+    savedBlur = 0;
+  }
 
   const settings = {
     theme: PALETTE.has(source.theme) ? source.theme : "slate",
     glass: {
-      transparency: clampInt(Number.isFinite(savedTransparency) ? savedTransparency : 70, 10, 95, 70),
-      blur: clampInt(glass.blur, 0, 24, 8),
+      transparency: clampInt(Number.isFinite(savedTransparency) ? savedTransparency : 15, 0, 95, 15),
+      blur: clampInt(Number.isFinite(savedBlur) ? savedBlur : 0, 0, 24, 0),
     },
     availableOnly: source.availableOnly === true,
     hidden: cleanStrings(source.hidden),

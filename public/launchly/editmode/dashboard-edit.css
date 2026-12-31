@@ -1,11 +1,11 @@
 :root {
-  --card-alpha: 30%;
-  --card-hover-alpha: 40%;
-  --card-blur: 8px;
+  --card-alpha: 85%;
+  --card-hover-alpha: 92%;
+  --card-blur: 0px;
   --card-fill: color-mix(in srgb, var(--md-sys-color-surface-container) var(--card-alpha), transparent);
   --card-fill-hover: color-mix(in srgb, var(--md-sys-color-surface-container) var(--card-hover-alpha), transparent);
   --dashboard-row: 80px;
-  --dashboard-gap: 18px;
+  --dashboard-gap: 16px;
 }
 
 body.dashboard-grid-ready #dashboard-grid {

@@ -70,17 +70,37 @@
   };
 
   const apply = () => {
-    const datetimes = document.querySelectorAll("#information-widgets-right .information-widget-datetime");
-    const clock = datetimes[0];
-    if (!clock) return;
+    const datetimes = [...document.querySelectorAll("#information-widgets-right .information-widget-datetime")];
+    if (!datetimes.length) return;
+    // Identify clock vs date by the widget text size, not DOM order: moving
+    // the date into the greeting row changes the order on later runs.
+    const clock = datetimes.find((node) => node.querySelector("span")?.className.includes("text-xl")) || datetimes[0];
+    const dateWidget = datetimes.find((node) => node !== clock);
     clock.classList.add("launchly-clock");
-    if (datetimes[1]) datetimes[1].classList.add("launchly-date");
+    clock.classList.remove("launchly-date");
+    if (dateWidget) {
+      dateWidget.classList.add("launchly-date");
+      dateWidget.classList.remove("launchly-clock");
+    }
 
-    let greeting = clock.querySelector(":scope > .homepage-greeting");
+    const right = document.querySelector("#information-widgets-right");
+    let greeting = right?.querySelector(".homepage-greeting") || clock.querySelector(":scope > .homepage-greeting");
     if (!greeting) {
       greeting = document.createElement("div");
       greeting.className = "homepage-greeting";
       clock.prepend(greeting);
+    }
+
+    // Greeting and date share one row above the clock.
+    if (right && dateWidget) {
+      let row = right.querySelector(":scope > .greeting-date-row");
+      if (!row) {
+        row = document.createElement("div");
+        row.className = "greeting-date-row";
+        right.insertBefore(row, clock);
+      }
+      if (greeting.parentElement !== row) row.appendChild(greeting);
+      if (dateWidget.parentElement !== row) row.appendChild(dateWidget);
     }
 
     const text = greetingFor(new Date().getHours());
@@ -216,7 +236,6 @@
   const downloadHistory = [];
   let searchInput = null;
   let searchEmpty = null;
-  let quickLinksSignature = "";
   let lastUpdated = new Date();
   let notesWidget = null;
   let notesTimer = 0;
@@ -398,35 +417,6 @@
     }
   };
 
-  const ensureQuickLinks = () => {
-    const nav = q(".quick-links");
-    if (!nav) return;
-    const items = qa(":is(#layout-groups, #services) li.service[data-name]")
-      .map((item) => {
-        const href = q(".service-title a[href]", item)?.getAttribute("href") || "";
-        return { name: item.dataset.name, href };
-      })
-      .filter((item) => item.name && item.href);
-    const signature = JSON.stringify(items);
-    if (signature === quickLinksSignature) return;
-    quickLinksSignature = signature;
-
-    const label = document.createElement("span");
-    label.className = "quick-links-label";
-    label.textContent = "Quick links";
-    nav.replaceChildren(label);
-
-    for (const item of items) {
-      const link = document.createElement("a");
-      link.className = "quick-link";
-      link.href = item.href;
-      link.target = "_blank";
-      link.rel = "noreferrer";
-      link.textContent = item.name;
-      nav.appendChild(link);
-    }
-  };
-
   const ensureSearch = () => {
     const widgets = q("#widgets-wrap");
     const services = q(":is(#layout-groups, #services)");
@@ -444,7 +434,6 @@
           <input type="search" placeholder="Search services" aria-label="Search services" autocomplete="off" spellcheck="false" aria-controls="layout-groups">
           <kbd aria-hidden="true">/</kbd>
         </label>
-        <nav class="quick-links" aria-label="Quick links"></nav>
       `;
       const resourceContainer = qa(":scope > .widget-container", widgets).find((node) =>
         q(".information-widget-resource", node),
@@ -502,7 +491,6 @@
       });
     }
 
-    ensureQuickLinks();
     if (searchInput?.value) applySearch(searchInput.value);
   };
 
@@ -636,14 +624,21 @@
       const raw = q(".service-block-value", block)?.textContent.trim() || "";
       let status = "";
 
-      if (label === "sites up") status = Number.parseInt(raw, 10) > 0 ? "good" : "bad";
-      else if (label === "sites down") status = Number.parseInt(raw, 10) === 0 ? "good" : "bad";
-      else if (label === "uptime") {
+      if (label === "sites up") status = Number.parseInt(raw, 10) > 0 ? "good" : "warn";
+      else if (label === "sites down") {
+        const down = Number.parseInt(raw, 10);
+        status = Number.isFinite(down) && down === 0 ? "good" : "bad";
+      } else if (label === "uptime") {
         const value = Number.parseFloat(raw);
-        status = value >= 99.5 ? "good" : value >= 95 ? "warn" : "bad";
+        status =
+          Number.isFinite(value) && value >= 99.5 ? "good" : Number.isFinite(value) && value >= 95 ? "warn" : "bad";
+      } else if (label === "avg. response" || label === "avg response") {
+        const ms = Number.parseFloat(raw);
+        status = Number.isFinite(ms) && ms <= 500 ? "good" : Number.isFinite(ms) && ms <= 1500 ? "warn" : "bad";
       }
 
       if (status && block.dataset.status !== status) block.dataset.status = status;
+      else if (!status && block.dataset.status) delete block.dataset.status;
     }
   };
 
@@ -663,9 +658,17 @@
     const cpuSpark = q(".information-widget-resource .resource-sparkline", q("#information-widgets"));
     drawSparkline(cpuSpark, cpuHistory, { min: 0, max: 100 });
 
-    const qbtSpark = q(".sparkline-block .sparkline-svg", serviceCard("qBittorrent"));
-    const qbtCurrent = q(".sparkline-head strong", serviceCard("qBittorrent"));
-    if (qbtCurrent && downloadValue) qbtCurrent.textContent = downloadValue.textContent.trim();
+    const qbtCard = serviceCard("qBittorrent");
+    const qbtBlock = q(".sparkline-block", qbtCard);
+    const qbtSpark = q(".sparkline-svg", qbtBlock);
+    const qbtCurrent = q(".sparkline-head strong", qbtBlock);
+    const downloadText = downloadValue?.textContent.trim() || "0 B/s";
+    const downloadSpeed = parseSpeed(downloadText);
+    const seedBlock = blockByLabel(qbtCard, "seed");
+    const activeTransfer =
+      downloadSpeed > 0 || (seedBlock && parseSpeed(q(".service-block-value", seedBlock)?.textContent || "0 B/s") > 0);
+    if (qbtCurrent) qbtCurrent.textContent = downloadText;
+    if (qbtBlock) qbtBlock.style.display = activeTransfer || downloadHistory.some((v) => v > 0) ? "" : "none";
     drawSparkline(qbtSpark, downloadHistory, { min: 0, max: Math.max(...downloadHistory, 1) });
   };
 

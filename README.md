@@ -1,50 +1,56 @@
-# Launchly
+<p align="center">
+  <img src="docs/icon.webp" alt="Launchly icon" width="120">
+</p>
 
-Launchly is a self-hosted dashboard for your services: glass-style cards, a
-drag-and-resize edit mode with a layout that persists on the server, a notes
-widget, service search, theme palettes and an animated ASCII background.
+<h1 align="center">Launchly</h1>
 
-Launchly is a fork of [Homepage](https://github.com/gethomepage/homepage)
-by the gethomepage contributors. All of Homepage's service widgets, Docker
-and Kubernetes integrations, bookmarks and YAML configuration work as they do
-upstream; Launchly adds its own layer on top. Upstream fixes are merged in
-regularly (see [Upstream sync](#upstream-sync)).
+<p align="center">
+  A self-hosted dashboard for your services, with an edit mode, notes,
+  themes and an animated ASCII background.
+</p>
+
+Launchly is a fork of [Homepage](https://github.com/gethomepage/homepage).
+Everything Homepage does — service widgets, Docker and Kubernetes
+integrations, bookmarks, YAML config — works here too. Launchly adds its
+own layer on top, and merges upstream Homepage releases regularly.
 
 ![Launchly dashboard](docs/screenshots/dashboard.png)
 
+## What you get
+
+- **Edit mode** — drag and resize cards on a 12-column grid, hide cards,
+  show only available services, adjust card transparency and blur, and set
+  a separate card order for mobile. The layout is saved on the server, so
+  it looks the same on every device.
+- **Notes widget** — word count, paste from clipboard, autosaves to the
+  server (with a local fallback if the server is unreachable).
+- **Themes** — glass-style cards and named colour palettes (slate, red,
+  amber, green, teal, blue, violet, pink), plus a greeting and clock in
+  the header.
+- **Service search** — press `/` and type to filter your cards.
+- **Animated ASCII background** — little animals wandering behind your
+  dashboard. Subtle, promise.
+- **Per-service touches** — matching icons, empty states, sparklines and
+  status colours for 44 services: Jellyfin, qBittorrent, FileBrowser,
+  Syncthing, Uptime Kuma, Pi-hole, AdGuard Home, Plex, Emby, Sonarr,
+  Radarr, Prowlarr, Bazarr, Lidarr, Portainer, Docker, Nextcloud, Immich,
+  Home Assistant, Deluge, Transmission, SABnzbd, NZBGet, Grafana, Beszel,
+  Prometheus, Vaultwarden, Paperless-ngx, Audiobookshelf, Calibre-Web,
+  Kavita, Tailscale, WireGuard, Nginx Proxy Manager, Traefik, Caddy,
+  Cloudflared, Gitea, GitLab, Jenkins, Drone, TrueNAS, Unraid and Proxmox.
+  These match by service name in `services.yaml` (case and spaces don't
+  matter) and read the widget's own numbers, so if a service has no widget
+  data you just get the icon.
+
 ![Launchly edit mode](docs/screenshots/edit-mode.png)
 
-## What Launchly adds
-
-- **Edit mode** — drag and resize service cards on a 12-column grid
-  (GridStack), hide cards, show only available services, adjust card
-  transparency and blur, and set a separate card order for mobile. The
-  layout is saved on the server (`/api/dashboard-layout`), so it is the same
-  on every device.
-- **Notes widget** — word count, paste-from-clipboard, autosave to the
-  server (`/api/notes`) with a localStorage fallback.
-- **Custom theme** — glass cards, a greeting next to the clock, and a theme
-  picker with named colour palettes (slate, red, amber, green, teal, blue,
-  violet, pink).
-- **Service search** — keyboard shortcut, filtering service cards as you type.
-- **Animated ASCII animal background.**
-- **Per-service touches** (icons, empty states, sparklines, status colours)
-  for Jellyfin, qBittorrent, FileBrowser, Syncthing, Uptime Kuma, Pi-hole,
-  AdGuard Home, Plex, Emby, Sonarr, Radarr, Prowlarr, Bazarr, Lidarr,
-  Portainer, Docker, Nextcloud, Immich, Home Assistant, Deluge, Transmission,
-  SABnzbd, NZBGet, Grafana, Beszel, Prometheus, Vaultwarden, Paperless-ngx,
-  Audiobookshelf, Calibre-Web, Kavita, Tailscale, WireGuard, Nginx Proxy
-  Manager, Traefik, Caddy, Cloudflared, Gitea, GitLab, Jenkins, Drone,
-  TrueNAS, Unraid and Proxmox. Matched by service name in `services.yaml`
-  (case/space-insensitive); sparklines and empty states read the widget's
-  rendered values and degrade to icon-only when no widget data is present.
+![Launchly notes](docs/screenshots/notes.png)
 
 ## Quick start
 
-You need Docker with the Compose plugin.
+You need Docker with the Compose plugin. Save this as `compose.yaml`:
 
 ```yaml
-# compose.yaml
 services:
   launchly:
     image: ghcr.io/samgrande/launchly:latest
@@ -58,62 +64,59 @@ services:
       - PUID=1000
       - PGID=1000
       - TZ=Etc/UTC # set your timezone
-      # Restrict to the hostnames/IPs you actually use:
+      # Hostnames/IPs you will open the dashboard from:
       - HOMEPAGE_ALLOWED_HOSTS=localhost:3000
 ```
+
+Then:
 
 ```bash
 docker compose up -d
 ```
 
-Open http://localhost:3000, then edit `config/services.yaml` to point at
-your own services and restart the container to pick up config changes.
-Homepage's documentation covers the full config format:
-https://gethomepage.dev/
+Open http://localhost:3000. On first run Launchly creates starter files in
+`./config`. Edit `config/services.yaml` to point at your own services,
+`config/widgets.yaml` for the header widgets (clock, resources, search)
+and `config/settings.yaml` for title, theme and layout — then restart the
+container to pick up changes.
 
-Notes and layout state are stored in `config/notes.json` and
-`config/dashboard-layout.json`, created at runtime when you first save.
+The full config format is Homepage's, documented at
+https://gethomepage.dev/ — anything that works there works here.
 
-## Security note
+Notes and your edit-mode layout are stored in `config/notes.json` and
+`config/dashboard-layout.json`, created when you first save.
 
-The notes and layout endpoints (`/api/notes`, `/api/dashboard-layout`) go
-through the same allowed-host check as the rest of the app, and respect
-Homepage's optional authentication when it is enabled. With authentication
-disabled, anyone who can reach the dashboard can read and write your notes
-and layout. Run Launchly on a trusted network, behind a VPN, or behind a
-reverse proxy with authentication. Do not expose it directly to the
-internet as-is.
+## Updating
 
-Optionally, set a shared secret for those two endpoints:
-
-```yaml
-environment:
-  - LAUNCHLY_API_TOKEN=choose-a-long-random-token
+```bash
+docker compose pull
+docker compose up -d
 ```
 
-When `LAUNCHLY_API_TOKEN` is set (and Homepage authentication is off),
-requests must present it as `Authorization: Bearer <token>` or an
-`x-launchly-token` header, otherwise they get `401`. In the browser, store
-the token once per device from the developer console:
+Upstream Homepage releases are merged into Launchly regularly by a
+scheduled GitHub Action, so pulling `latest` also gets you upstream fixes.
+
+## Security
+
+The notes and layout endpoints (`/api/notes`, `/api/dashboard-layout`)
+respect Homepage's optional authentication when it is enabled. With
+authentication off, anyone who can reach the dashboard can read and write
+your notes and layout — so run Launchly on a trusted network, behind a
+VPN, or behind a reverse proxy with authentication. Don't expose it
+directly to the internet as-is.
+
+If you want a shared secret for those two endpoints, set
+`LAUNCHLY_API_TOKEN` in the compose environment. Requests then need it as
+an `Authorization: Bearer <token>` or `x-launchly-token` header, and in
+the browser you store it once per device from the developer console:
 
 ```js
-localStorage.setItem("launchly-api-token", "choose-a-long-random-token");
+localStorage.setItem("launchly-api-token", "your-token-here");
 ```
 
-The notes widget and edit mode then send it automatically. This is a
-shared secret, not per-user auth: anyone with the token (or access to a
-browser that has it stored) can read and write notes and layout.
-
-## Upstream sync
-
-The `dev` branch mirrors upstream Homepage untouched. Launchly's changes
-live on the `launchly` branch, kept in new files (`src/launchly/`,
-`public/launchly/`, two API routes) with minimal touches to upstream files,
-so merges stay clean. A scheduled GitHub Action
-(`.github/workflows/upstream-sync.yml`) merges the latest upstream release
-tag into `launchly` daily; on conflict it opens an issue instead of
-breaking the branch. Docker images are built and pushed to
-`ghcr.io/samgrande/launchly` by `.github/workflows/docker.yml`.
+The notes widget and edit mode send it automatically after that. It's a
+shared secret, not per-user auth: anyone with the token can read and write
+notes and layout.
 
 ## Development
 
@@ -124,6 +127,12 @@ pnpm build
 pnpm lint
 pnpm test
 ```
+
+Launchly's changes live in new files (`src/launchly/`, `public/launchly/`,
+two API routes) with minimal touches to upstream files, and the `dev`
+branch mirrors upstream Homepage untouched — that's what keeps the daily
+upstream sync merging cleanly. On conflict the sync Action opens an issue
+instead of breaking the branch.
 
 ## Credits
 
