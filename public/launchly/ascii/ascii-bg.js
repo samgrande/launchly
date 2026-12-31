@@ -74,15 +74,21 @@
   const mix = (c1, c2, t) => [lerp(c1[0], c2[0], t), lerp(c1[1], c2[1], t), lerp(c1[2], c2[2], t)];
   const WHITE = [240, 244, 255];
   const packColor = (r, g, b) =>
-    (((clamp(Math.round(r), 0, 255) << 16) | (clamp(Math.round(g), 0, 255) << 8) | clamp(Math.round(b), 0, 255)) >>> 0);
+    ((clamp(Math.round(r), 0, 255) << 16) | (clamp(Math.round(g), 0, 255) << 8) | clamp(Math.round(b), 0, 255)) >>> 0;
   const colorHex = (color) => `#${color.toString(16).padStart(6, "0")}`;
   const escapeChar = (char) => (char === "&" ? "&amp;" : char === "<" ? "&lt;" : char === ">" ? "&gt;" : char);
 
   function parseHexColor(value) {
-    const match = String(value || "").trim().match(/^#([\da-f]{3}|[\da-f]{6})$/i);
+    const match = String(value || "")
+      .trim()
+      .match(/^#([\da-f]{3}|[\da-f]{6})$/i);
     if (!match) return null;
     let hex = match[1];
-    if (hex.length === 3) hex = hex.split("").map((part) => part + part).join("");
+    if (hex.length === 3)
+      hex = hex
+        .split("")
+        .map((part) => part + part)
+        .join("");
     return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];
   }
 
@@ -205,7 +211,14 @@
       mode: "flow",
       direction: 0,
       spread: 0.12,
-      trail: { chars: "°.o", life: 1.4, at: [[-15, -2], [-15, 2]] },
+      trail: {
+        chars: "°.o",
+        life: 1.4,
+        at: [
+          [-15, -2],
+          [-15, 2],
+        ],
+      },
       variants: [
         { bell: [232, 56, 182], core: [255, 172, 230], arm: [240, 112, 202] },
         { bell: [168, 78, 240], core: [226, 182, 255], arm: [190, 122, 250] },
@@ -334,7 +347,8 @@
         const ky = lerp(4.8, 3.4, x);
         const fx = lerp(-4.4, -9.8, x);
         const fy = lerp(4.6, 2.9, x);
-        if (segDist(u, av, -2.6, 2.0, kx, ky) < 0.95 || segDist(u, av, kx, ky, fx, fy) < 0.7) return hit(P.skin, 1, 0, 0.84);
+        if (segDist(u, av, -2.6, 2.0, kx, ky) < 0.95 || segDist(u, av, kx, ky, fx, fy) < 0.7)
+          return hit(P.skin, 1, 0, 0.84);
         if (ell(u, av, fx - 0.6, fy, 1.3, 1.1) < 1) return hit(P.skin, 0.9, 0, 0.72);
         const hx = lerp(3.8, 3.2, x);
         const hy = lerp(4.2, 4.4, x);
@@ -403,7 +417,14 @@
       direction: 90,
       spread: 1,
       facing: Math.PI / 2,
-      trail: { chars: ":.;", life: 1.6, at: [[0, -5], [0, 5]] },
+      trail: {
+        chars: ":.;",
+        life: 1.6,
+        at: [
+          [0, -5],
+          [0, 5],
+        ],
+      },
       variants: [
         { shell: [204, 82, 52], dark: [120, 40, 26], claw: [226, 110, 70] },
         { shell: [226, 124, 48], dark: [140, 64, 26], claw: [240, 150, 80] },
@@ -826,8 +847,7 @@
           const tone = (out.r * 0.299 + out.g * 0.587 + out.b * 0.114) / 255;
           tones[local] = Math.pow(clamp(tone, 0, 1), 0.75);
           if (out.ch) {
-            glyphs[local] =
-              out.ch.length > 1 ? out.ch[(hash2(i, j, entity.seed) * out.ch.length) | 0] : out.ch;
+            glyphs[local] = out.ch.length > 1 ? out.ch[(hash2(i, j, entity.seed) * out.ch.length) | 0] : out.ch;
           }
         }
       }

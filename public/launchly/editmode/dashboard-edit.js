@@ -14,7 +14,8 @@
   };
   const GRID_COLUMNS = 12;
   const PALETTE = ["slate", "red", "amber", "green", "teal", "blue", "violet", "pink"];
-  const ERROR_TEXT = /\b(api error|failed to|unavailable|offline|cannot connect|connection refused|timeout|timed out)\b/i;
+  const ERROR_TEXT =
+    /\b(api error|failed to|unavailable|offline|cannot connect|connection refused|timeout|timed out)\b/i;
 
   const DEFAULTS = {
     "service:Jellyfin": { x: 0, y: 0, w: 6, h: 2, minW: 3, minH: 2, maxW: 12, maxH: 5 },
@@ -31,9 +32,11 @@
     edit: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
     save: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h14l2 2v14l-2 2H5l-2-2V5Zm2 2v6h10V5H7Zm0 12h10v-4H7Z"/></svg>',
     cancel: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>',
-    layers: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5Zm-9 9 9 5 9-5M3 15l9 5 9-5"/></svg>',
+    layers:
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5Zm-9 9 9 5 9-5M3 15l9 5 9-5"/></svg>',
     move: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2v20M2 12h20m-3-3 3 3-3 3M5 9l-3 3 3 3M9 5l3-3 3 3M9 19l3 3 3-3"/></svg>',
-    resize: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 20h-6m6 0v-6M4 4h6M4 4v6"/></svg>',
+    resize:
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 20h-6m6 0v-6M4 4h6M4 4v6"/></svg>',
   };
 
   const state = {
@@ -63,7 +66,8 @@
 
   const q = (selector, root = document) => root.querySelector(selector);
   const qa = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const clone = (value) => (typeof structuredClone === "function" ? structuredClone(value) : JSON.parse(JSON.stringify(value)));
+  const clone = (value) =>
+    typeof structuredClone === "function" ? structuredClone(value) : JSON.parse(JSON.stringify(value));
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -96,7 +100,11 @@
       state.sizeObserver = new ResizeObserver((entries) => {
         for (const entry of entries) {
           const box = entry.borderBoxSize && entry.borderBoxSize[0];
-          setItemSize(entry.target, box ? box.inlineSize : entry.target.offsetWidth, box ? box.blockSize : entry.target.offsetHeight);
+          setItemSize(
+            entry.target,
+            box ? box.inlineSize : entry.target.offsetWidth,
+            box ? box.blockSize : entry.target.offsetHeight,
+          );
         }
       });
     }
@@ -155,8 +163,7 @@
     return found;
   };
 
-  const rectsCollide = (a, b) =>
-    !(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y);
+  const rectsCollide = (a, b) => !(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y);
 
   const findFreeSpot = (w, h, excludeId) => {
     const occupied = state.items
@@ -176,20 +183,27 @@
     const settings = defaultSettings();
     const source = input && typeof input === "object" ? input : {};
     const savedItems = Array.isArray(source.items) ? source.items : [];
-    const savedMap = new Map(savedItems.filter((item) => item && typeof item.id === "string").map((item) => [item.id, item]));
+    const savedMap = new Map(
+      savedItems.filter((item) => item && typeof item.id === "string").map((item) => [item.id, item]),
+    );
     const layouts = {};
 
     for (const item of state.items) {
       const fallback = defaultFor(item.id);
       const saved = savedMap.get(item.id);
-      const rect = saved && Number.isFinite(saved.x) && Number.isFinite(saved.y) && Number.isFinite(saved.w) && Number.isFinite(saved.h)
-        ? {
-            x: clamp(Math.round(saved.x), 0, GRID_COLUMNS - 1),
-            y: clamp(Math.round(saved.y), 0, 96),
-            w: clamp(Math.round(saved.w), fallback.minW || 1, fallback.maxW || GRID_COLUMNS),
-            h: clamp(Math.round(saved.h), fallback.minH || 2, fallback.maxH || 12),
-          }
-        : { ...fallback };
+      const rect =
+        saved &&
+        Number.isFinite(saved.x) &&
+        Number.isFinite(saved.y) &&
+        Number.isFinite(saved.w) &&
+        Number.isFinite(saved.h)
+          ? {
+              x: clamp(Math.round(saved.x), 0, GRID_COLUMNS - 1),
+              y: clamp(Math.round(saved.y), 0, 96),
+              w: clamp(Math.round(saved.w), fallback.minW || 1, fallback.maxW || GRID_COLUMNS),
+              h: clamp(Math.round(saved.h), fallback.minH || 2, fallback.maxH || 12),
+            }
+          : { ...fallback };
       rect.minW = fallback.minW;
       rect.minH = fallback.minH;
       rect.maxW = fallback.maxW;
@@ -200,15 +214,26 @@
     const sourceSettings = source.settings && typeof source.settings === "object" ? source.settings : {};
     const sourceGlass = sourceSettings.glass && typeof sourceSettings.glass === "object" ? sourceSettings.glass : {};
     const legacyOpacity = Number(sourceGlass.opacity);
-    const savedTransparency = sourceGlass.transparency != null
-      ? Number(sourceGlass.transparency)
-      : Number.isFinite(legacyOpacity) ? 100 - legacyOpacity : settings.glass.transparency;
+    const savedTransparency =
+      sourceGlass.transparency != null
+        ? Number(sourceGlass.transparency)
+        : Number.isFinite(legacyOpacity)
+          ? 100 - legacyOpacity
+          : settings.glass.transparency;
     settings.theme = currentTheme();
-    settings.glass.transparency = clamp(Number.isFinite(savedTransparency) ? savedTransparency : settings.glass.transparency, 10, 95);
+    settings.glass.transparency = clamp(
+      Number.isFinite(savedTransparency) ? savedTransparency : settings.glass.transparency,
+      10,
+      95,
+    );
     settings.glass.blur = clamp(Number(sourceGlass.blur ?? settings.glass.blur) || settings.glass.blur, 0, 24);
     settings.availableOnly = sourceSettings.availableOnly === true;
-    settings.hidden = Array.isArray(sourceSettings.hidden) ? sourceSettings.hidden.filter((id) => state.items.some((item) => item.id === id)) : [];
-    const order = Array.isArray(sourceSettings.mobileOrder) ? sourceSettings.mobileOrder.filter((id) => state.items.some((item) => item.id === id)) : [];
+    settings.hidden = Array.isArray(sourceSettings.hidden)
+      ? sourceSettings.hidden.filter((id) => state.items.some((item) => item.id === id))
+      : [];
+    const order = Array.isArray(sourceSettings.mobileOrder)
+      ? sourceSettings.mobileOrder.filter((id) => state.items.some((item) => item.id === id))
+      : [];
     settings.mobileOrder = [...new Set([...order, ...state.items.map((item) => item.id)])];
 
     return { layouts, settings, version: 1, savedAt: source.savedAt || null };
@@ -228,7 +253,9 @@
     const card = item.el.querySelector(".service-card") || item.el;
     const text = card.innerText || "";
     if (ERROR_TEXT.test(text)) return false;
-    const statuses = qa("[data-status]", card).map((node) => node.dataset.status).filter(Boolean);
+    const statuses = qa("[data-status]", card)
+      .map((node) => node.dataset.status)
+      .filter(Boolean);
     return !(statuses.length && statuses.every((status) => status === "bad"));
   };
 
@@ -464,17 +491,18 @@
     for (const handle of qa("[data-edit-ui='true']")) handle.remove();
   };
 
-  const snapshotNodes = () => state.engine.nodes.map((node) => ({
-    id: node.id,
-    x: node.x,
-    y: node.y,
-    w: node.w,
-    h: node.h,
-    minW: node.minW,
-    minH: node.minH,
-    maxW: node.maxW,
-    maxH: node.maxH,
-  }));
+  const snapshotNodes = () =>
+    state.engine.nodes.map((node) => ({
+      id: node.id,
+      x: node.x,
+      y: node.y,
+      w: node.w,
+      h: node.h,
+      minW: node.minW,
+      minH: node.minH,
+      maxW: node.maxW,
+      maxH: node.maxH,
+    }));
 
   const restoreNodes = (snapshot) => {
     if (!state.engine) return;
@@ -760,16 +788,16 @@
       if (colorRoot && !colorRoot.dataset.dashboardEditColor) {
         colorRoot.dataset.dashboardEditColor = "true";
         colorRoot.addEventListener("click", (event) => {
-        const button = event.target.closest("button[data-color-name]");
-        if (!button || !state.settings) return;
-        const color = button.dataset.colorName;
-        if (!PALETTE.includes(color) || color === state.settings.theme) return;
-        state.settings.theme = color;
-        if (state.edit) {
-          applyTheme(color);
-          state.dirty = true;
-          updateToolbar();
-        }
+          const button = event.target.closest("button[data-color-name]");
+          if (!button || !state.settings) return;
+          const color = button.dataset.colorName;
+          if (!PALETTE.includes(color) || color === state.settings.theme) return;
+          state.settings.theme = color;
+          if (state.edit) {
+            applyTheme(color);
+            state.dirty = true;
+            updateToolbar();
+          }
         });
       }
       q("[data-edit-save]", toolbar).addEventListener("click", save);
@@ -810,8 +838,14 @@
     const root = document.documentElement;
     root.style.setProperty("--card-alpha", `${alpha}%`);
     root.style.setProperty("--card-hover-alpha", `${hoverAlpha}%`);
-    root.style.setProperty("--card-fill", `color-mix(in srgb, var(--md-sys-color-surface-container) ${alpha}%, transparent)`);
-    root.style.setProperty("--card-fill-hover", `color-mix(in srgb, var(--md-sys-color-surface-container) ${hoverAlpha}%, transparent)`);
+    root.style.setProperty(
+      "--card-fill",
+      `color-mix(in srgb, var(--md-sys-color-surface-container) ${alpha}%, transparent)`,
+    );
+    root.style.setProperty(
+      "--card-fill-hover",
+      `color-mix(in srgb, var(--md-sys-color-surface-container) ${hoverAlpha}%, transparent)`,
+    );
     root.style.setProperty("--card-blur", `${state.settings.glass.blur}px`);
     if (immediate) {
       document.body.classList.add("glass-adjusting");
@@ -1083,7 +1117,8 @@
     });
     document.addEventListener("keydown", (event) => {
       const target = event.target;
-      const typing = target instanceof HTMLElement && (target.matches("input, textarea, select") || target.isContentEditable);
+      const typing =
+        target instanceof HTMLElement && (target.matches("input, textarea, select") || target.isContentEditable);
       if (typing || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === "e" || event.key === "E") {
         event.preventDefault();

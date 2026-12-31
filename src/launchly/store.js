@@ -32,7 +32,11 @@ export function validateLayout(input) {
   const glass = source.glass && typeof source.glass === "object" ? source.glass : {};
   const cleanStrings = (value) =>
     Array.isArray(value)
-      ? [...new Set(value.filter((item) => typeof item === "string" && item.length <= 120).map((item) => item.slice(0, 120)))].slice(0, 200)
+      ? [
+          ...new Set(
+            value.filter((item) => typeof item === "string" && item.length <= 120).map((item) => item.slice(0, 120)),
+          ),
+        ].slice(0, 200)
       : [];
 
   const legacyOpacity = Number(glass.opacity);

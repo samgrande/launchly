@@ -80,8 +80,8 @@ internet as-is.
 Optionally, set a shared secret for those two endpoints:
 
 ```yaml
-    environment:
-      - LAUNCHLY_API_TOKEN=choose-a-long-random-token
+environment:
+  - LAUNCHLY_API_TOKEN=choose-a-long-random-token
 ```
 
 When `LAUNCHLY_API_TOKEN` is set (and Homepage authentication is off),
@@ -90,7 +90,7 @@ requests must present it as `Authorization: Bearer <token>` or an
 the token once per device from the developer console:
 
 ```js
-localStorage.setItem("launchly-api-token", "choose-a-long-random-token")
+localStorage.setItem("launchly-api-token", "choose-a-long-random-token");
 ```
 
 The notes widget and edit mode then send it automatically. This is a
