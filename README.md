@@ -28,9 +28,16 @@ regularly (see [Upstream sync](#upstream-sync)).
   violet, pink).
 - **Service search** — keyboard shortcut, filtering service cards as you type.
 - **Animated ASCII animal background.**
-- **Per-service touches** for Jellyfin, qBittorrent, FileBrowser, Syncthing
-  and Uptime Kuma cards (icons, empty states, sparklines), matched by
-  service name in `services.yaml`.
+- **Per-service touches** (icons, empty states, sparklines, status colours)
+  for Jellyfin, qBittorrent, FileBrowser, Syncthing, Uptime Kuma, Pi-hole,
+  AdGuard Home, Plex, Emby, Sonarr, Radarr, Prowlarr, Bazarr, Lidarr,
+  Portainer, Docker, Nextcloud, Immich, Home Assistant, Deluge, Transmission,
+  SABnzbd, NZBGet, Grafana, Beszel, Prometheus, Vaultwarden, Paperless-ngx,
+  Audiobookshelf, Calibre-Web, Kavita, Tailscale, WireGuard, Nginx Proxy
+  Manager, Traefik, Caddy, Cloudflared, Gitea, GitLab, Jenkins, Drone,
+  TrueNAS, Unraid and Proxmox. Matched by service name in `services.yaml`
+  (case/space-insensitive); sparklines and empty states read the widget's
+  rendered values and degrade to icon-only when no widget data is present.
 
 ## Quick start
 

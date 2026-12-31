@@ -1036,3 +1036,474 @@
     document.head.appendChild(script);
   }
 })();
+
+(() => {
+  if (window.__launchlyServiceTouches) return;
+  window.__launchlyServiceTouches = true;
+  const REGISTRY = [
+    {
+      names: ["Pi-hole", "Pihole"],
+      icon: "M480-80 160-200v-280q0-160 160-280 80-60 160-60t160 60q160 120 160 280v280L480-80Zm0-80 240-90v-230q0-120-120-210-60-45-120-45t-120 45q-120 90-120 210v230l240 90Z",
+      spark: "blocked %",
+      sparkLabel: "Blocked %",
+      emptyLabels: ["queries", "blocked"],
+      emptyText: "No queries yet",
+      status: [["blocked %", "pos-good"]],
+    },
+    {
+      names: ["AdGuard Home", "AdGuard"],
+      icon: "M480-80 160-200v-280q0-160 160-280 80-60 160-60t160 60q160 120 160 280v280L480-80Zm0-80 240-90v-230q0-120-120-210-60-45-120-45t-120 45q-120 90-120 210v230l240 90Z",
+      spark: "queries",
+      sparkLabel: "Queries",
+      emptyLabels: ["queries", "blocked"],
+      emptyText: "No queries yet",
+      status: [],
+    },
+    {
+      names: ["Plex"],
+      icon: "M320-200v-560l440 280-440 280Z",
+      spark: "active streams",
+      sparkLabel: "Active Streams",
+      emptyLabels: ["active streams"],
+      emptyText: "No active streams",
+      status: [["active streams", "pos-good"]],
+    },
+    {
+      names: ["Emby"],
+      icon: "M320-200v-560l440 280-440 280Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: ["movies", "series"],
+      emptyText: "Library empty",
+      status: [],
+    },
+    {
+      names: ["Sonarr"],
+      icon: "M160-160q-33 0-56.5-23.5T80-240v-400q0-33 23.5-56.5T160-720h640q33 0 56.5 23.5T880-640v400q0 33-23.5 56.5T800-160H160Zm0-80h640v-400H160v400Z",
+      spark: "queued",
+      sparkLabel: "Queued",
+      emptyLabels: ["wanted", "queued"],
+      emptyText: "Queue empty",
+      status: [
+        ["wanted", "pos-bad"],
+        ["queued", "pos-good"],
+      ],
+    },
+    {
+      names: ["Radarr"],
+      icon: "M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm80-80h80v-160h-80v160Zm0-240h80v-160h-80v160Zm400 240h80v-160h-80v160Zm0-240h80v-160h-80v160ZM400-240h160v-480H400v480Z",
+      spark: "queued",
+      sparkLabel: "Queued",
+      emptyLabels: ["wanted", "missing", "queued"],
+      emptyText: "Queue empty",
+      status: [["missing", "pos-bad"]],
+    },
+    {
+      names: ["Prowlarr"],
+      icon: "M784-176 576-384q-30 24-68 36t-80 12q-117 0-198.5-81.5T148-616q0-117 81.5-198.5T428-896q117 0 198.5 81.5T708-616q0 42-12 80t-36 68l208 208-84 84ZM428-336q116 0 198-82t82-198q0-116-82-198t-198-82q-116 0-198 82t-82 198q0 116 82 198t198 82Z",
+      spark: "queries",
+      sparkLabel: "Queries",
+      emptyLabels: ["grabs", "queries"],
+      emptyText: "No indexer activity",
+      status: [
+        ["fail grabs", "pos-bad"],
+        ["fail queries", "pos-bad"],
+      ],
+    },
+    {
+      names: ["Bazarr"],
+      icon: "M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm80-160h240v-80H240v80Zm400 0h80v-80h-80v80ZM240-400h160v-80H240v80Zm240 0h240v-80H480v80Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: ["missing episodes", "missing movies"],
+      emptyText: "No missing subtitles",
+      status: [
+        ["missing episodes", "pos-bad"],
+        ["missing movies", "pos-bad"],
+      ],
+    },
+    {
+      names: ["Lidarr"],
+      icon: "M400-120q-50 0-85-35t-35-85q0-50 35-85t85-35q21 0 39 6.5t33 18.5v-460h280v80H552v360q0 50-35 85t-82 35h-35Zm0-80q17 0 28.5-11.5T440-240q0-17-11.5-28.5T400-280q-17 0-28.5 11.5T360-240q0 17 11.5 28.5T400-200Z",
+      spark: "queued",
+      sparkLabel: "Queued",
+      emptyLabels: ["wanted", "queued"],
+      emptyText: "Queue empty",
+      status: [["wanted", "pos-bad"]],
+    },
+    {
+      names: ["Portainer"],
+      icon: "M480-80 120-280v-400l360-200 360 200v400L480-80Zm0-92 280-156v-304L480-788 200-632v304l280 156Zm-40-68v-280l-200-112v280l200 112Zm80 0 200-112v-280l-200 112v280Z",
+      spark: "running",
+      sparkLabel: "Running",
+      emptyLabels: ["running", "total"],
+      emptyText: "No containers",
+      status: [
+        ["stopped", "pos-bad"],
+        ["running", "pos-good"],
+      ],
+    },
+    {
+      names: ["Docker"],
+      icon: "M480-80 120-280v-400l360-200 360 200v400L480-80Zm0-92 280-156v-304L480-788 200-632v304l280 156Zm-40-68v-280l-200-112v280l200 112Zm80 0 200-112v-280l-200 112v280Z",
+      spark: "cpu",
+      sparkLabel: "Cpu",
+      emptyLabels: [],
+      emptyText: null,
+      status: [],
+    },
+    {
+      names: ["Nextcloud"],
+      icon: "M280-160q-83 0-141.5-58.5T80-360q0-75 48-129t122-66q13-83 76-136.5T480-745q83 0 145 53t76 137q74 12 122 66t48 129q0 83-58.5 141.5T720-160H280Zm0-80h440q50 0 85-35t35-85q0-48-32.5-81.5T725-480h-72l-12-60q-10-52-49-88.5T480-665q-54 0-93 36.5T338-540l-12 60h-72q-50 2-82 35.5T140-360q0 50 35 85t85 35h20Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: ["files"],
+      emptyText: "No files yet",
+      status: [],
+    },
+    {
+      names: ["Immich"],
+      icon: "M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm80-80h480l-160-200-120 150-80-100-120 150Zm440-320q33 0 56.5-23.5T760-640q0-33-23.5-56.5T680-720q-33 0-56.5 23.5T600-640q0 33 23.5 56.5T680-560Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: ["photos", "videos"],
+      emptyText: "No photos yet",
+      status: [],
+    },
+    {
+      names: ["Home Assistant"],
+      icon: "M480-120 120-440v-40h80v-320h240v200h80v-200h240v320h80v40L480-120Zm0-108 200-178v-314H520v200H440v-200H280v314l200 178Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: [],
+      emptyText: null,
+      status: [],
+    },
+    {
+      names: ["Deluge"],
+      icon: "M480-320 280-520l56-58 104 104v-326h80v326l104-104 56 58-200 200ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z",
+      spark: "download",
+      sparkLabel: "Download",
+      emptyLabels: ["leech", "seed"],
+      emptyText: "No active torrents",
+      status: [],
+    },
+    {
+      names: ["Transmission"],
+      icon: "M480-320 280-520l56-58 104 104v-326h80v326l104-104 56 58-200 200ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z",
+      spark: "download",
+      sparkLabel: "Download",
+      emptyLabels: ["leech", "seed"],
+      emptyText: "No active torrents",
+      status: [],
+    },
+    {
+      names: ["SABnzbd"],
+      icon: "M480-320 280-520l56-58 104 104v-326h80v326l104-104 56 58-200 200ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z",
+      spark: "rate",
+      sparkLabel: "Rate",
+      emptyLabels: ["queue"],
+      emptyText: "Queue empty",
+      status: [],
+    },
+    {
+      names: ["NZBGet"],
+      icon: "M480-320 280-520l56-58 104 104v-326h80v326l104-104 56 58-200 200ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z",
+      spark: "rate",
+      sparkLabel: "Rate",
+      emptyLabels: ["remaining"],
+      emptyText: "Queue empty",
+      status: [],
+    },
+    {
+      names: ["Grafana"],
+      icon: "M160-160v-640h80v560h560v80H160Zm160-160v-200h80v200h-80Zm160 0v-320h80v320h-80Zm160 0v-120h80v120h-80Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: ["dashboards"],
+      emptyText: "No dashboards",
+      status: [["alerts triggered", "pos-bad"]],
+    },
+    {
+      names: ["Beszel"],
+      icon: "M160-160v-640h80v560h560v80H160Zm160-160v-200h80v200h-80Zm160 0v-320h80v320h-80Zm160 0v-120h80v120h-80Z",
+      spark: "cpu",
+      sparkLabel: "Cpu",
+      emptyLabels: [],
+      emptyText: null,
+      status: [["up", "pos-good"]],
+    },
+    {
+      names: ["Prometheus"],
+      icon: "M160-160v-640h80v560h560v80H160Zm160-160v-200h80v200h-80Zm160 0v-320h80v320h-80Zm160 0v-120h80v120h-80Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: ["total targets"],
+      emptyText: "No targets",
+      status: [
+        ["targets down", "pos-bad"],
+        ["targets up", "pos-good"],
+      ],
+    },
+    {
+      names: ["Vaultwarden"],
+      icon: "M240-80q-33 0-56.5-23.5T160-160v-320q0-33 23.5-56.5T240-560h40v-80q0-83 58.5-141.5T480-840q83 0 141.5 58.5T680-640v80h40q33 0 56.5 23.5T800-480v320q0 33-23.5 56.5T720-80H240Zm240-160q33 0 56.5-23.5T560-320q0-33-23.5-56.5T480-400q-33 0-56.5 23.5T400-320q0 33 23.5 56.5T480-240ZM360-560h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: [],
+      emptyText: null,
+      status: [],
+    },
+    {
+      names: ["Paperless-ngx", "Paperless"],
+      icon: "M240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm80-80h320v-240h240v320H320Zm0 0v-720h200v200h200v520H320Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: ["inbox", "total"],
+      emptyText: "Inbox zero",
+      status: [["inbox", "pos-bad"]],
+    },
+    {
+      names: ["Audiobookshelf"],
+      icon: "M240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h480v720H280v80h440v80H240Zm40-160h360v-560H280v560Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: ["books", "podcasts"],
+      emptyText: "Library empty",
+      status: [],
+    },
+    {
+      names: ["Calibre-Web", "CalibreWeb"],
+      icon: "M240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h480v720H280v80h440v80H240Zm40-160h360v-560H280v560Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: ["books"],
+      emptyText: "Library empty",
+      status: [],
+    },
+    {
+      names: ["Kavita"],
+      icon: "M240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h480v720H280v80h440v80H240Zm40-160h360v-560H280v560Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: ["series", "files"],
+      emptyText: "Library empty",
+      status: [],
+    },
+    {
+      names: ["Tailscale"],
+      icon: "M480-440q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35ZM200-80q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35Zm560 0q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35ZM440-480h80v160h-80v-160Zm-160 240-56-56 160-160 56 56-160 160Zm400 0-160-160 56-56 160 160-56 56Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: [],
+      emptyText: null,
+      status: [],
+    },
+    {
+      names: ["WireGuard", "wg-easy", "WireGuard Easy"],
+      icon: "M480-80 160-200v-280q0-160 160-280 80-60 160-60t160 60q160 120 160 280v280L480-80Zm0-80 240-90v-230q0-120-120-210-60-45-120-45t-120 45q-120 90-120 210v230l240 90Z",
+      spark: "connected",
+      sparkLabel: "Connected",
+      emptyLabels: ["connected", "total"],
+      emptyText: "No peers connected",
+      status: [["connected", "pos-good"]],
+    },
+    {
+      names: ["Nginx Proxy Manager", "NPM"],
+      icon: "M480-440q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35ZM200-80q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35Zm560 0q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35ZM440-480h80v160h-80v-160Zm-160 240-56-56 160-160 56 56-160 160Zm400 0-160-160 56-56 160 160-56 56Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: ["total"],
+      emptyText: "No proxy hosts",
+      status: [["disabled", "pos-bad"]],
+    },
+    {
+      names: ["Traefik"],
+      icon: "M480-440q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35ZM200-80q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35Zm560 0q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35ZM440-480h80v160h-80v-160Zm-160 240-56-56 160-160 56 56-160 160Zm400 0-160-160 56-56 160 160-56 56Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: ["routers", "services"],
+      emptyText: "No routers",
+      status: [],
+    },
+    {
+      names: ["Caddy"],
+      icon: "M480-440q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35ZM200-80q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35Zm560 0q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35ZM440-480h80v160h-80v-160Zm-160 240-56-56 160-160 56 56-160 160Zm400 0-160-160 56-56 160 160-56 56Z",
+      spark: "current requests",
+      sparkLabel: "Current Requests",
+      emptyLabels: ["upstreams"],
+      emptyText: "No upstreams",
+      status: [["failed requests", "pos-bad"]],
+    },
+    {
+      names: ["Cloudflared", "Cloudflare Tunnel"],
+      icon: "M280-160q-83 0-141.5-58.5T80-360q0-75 48-129t122-66q13-83 76-136.5T480-745q83 0 145 53t76 137q74 12 122 66t48 129q0 83-58.5 141.5T720-160H280Zm0-80h440q50 0 85-35t35-85q0-48-32.5-81.5T725-480h-72l-12-60q-10-52-49-88.5T480-665q-54 0-93 36.5T338-540l-12 60h-72q-50 2-82 35.5T140-360q0 50 35 85t85 35h20Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: [],
+      emptyText: null,
+      status: [],
+    },
+    {
+      names: ["Gitea"],
+      icon: "m320-240-240-240 240-240 56 56-184 184 184 184-56 56Zm320 0-56-56 184-184-184-184 56-56 240 240-240 240Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: ["repositories"],
+      emptyText: "No repositories",
+      status: [["issues", "pos-bad"]],
+    },
+    {
+      names: ["GitLab"],
+      icon: "m320-240-240-240 240-240 56 56-184 184 184 184-56 56Zm320 0-56-56 184-184-184-184 56-56 240 240-240 240Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: ["projects"],
+      emptyText: "No projects",
+      status: [],
+    },
+    {
+      names: ["Jenkins"],
+      icon: "M160-520q-33 0-56.5-23.5T80-600v-160q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v160q0 33-23.5 56.5T800-520H160Zm0-80h640v-160H160v160Zm0 480q-33 0-56.5-23.5T80-200v-160q0-33 23.5-56.5T160-440h640q33 0 56.5 23.5T880-360v160q0 33-23.5 56.5T800-120H160Zm0-80h640v-160H160v160Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: [],
+      emptyText: null,
+      status: [],
+    },
+    {
+      names: ["Drone"],
+      icon: "M160-520q-33 0-56.5-23.5T80-600v-160q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v160q0 33-23.5 56.5T800-520H160Zm0-80h640v-160H160v160Zm0 480q-33 0-56.5-23.5T80-200v-160q0-33 23.5-56.5T160-440h640q33 0 56.5 23.5T880-360v160q0 33-23.5 56.5T800-120H160Zm0-80h640v-160H160v160Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: [],
+      emptyText: null,
+      status: [],
+    },
+    {
+      names: ["TrueNAS"],
+      icon: "M160-120q-33 0-56.5-23.5T80-200v-560q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v560q0 33-23.5 56.5T800-120H160Zm80-80h480v-560H240v560Zm160-80h160v-80H400v80Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: [],
+      emptyText: null,
+      status: [["alerts", "pos-bad"]],
+    },
+    {
+      names: ["Unraid"],
+      icon: "M160-120q-33 0-56.5-23.5T80-200v-560q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v560q0 33-23.5 56.5T800-120H160Zm80-80h480v-560H240v560Zm160-80h160v-80H400v80Z",
+      spark: "cpu",
+      sparkLabel: "Cpu",
+      emptyLabels: [],
+      emptyText: null,
+      status: [],
+    },
+    {
+      names: ["Proxmox", "Proxmox VE"],
+      icon: "M160-520q-33 0-56.5-23.5T80-600v-160q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v160q0 33-23.5 56.5T800-520H160Zm0-80h640v-160H160v160Zm0 480q-33 0-56.5-23.5T80-200v-160q0-33 23.5-56.5T160-440h640q33 0 56.5 23.5T880-360v160q0 33-23.5 56.5T800-120H160Zm0-80h640v-160H160v160Z",
+      spark: null,
+      sparkLabel: null,
+      emptyLabels: ["vms", "lxc"],
+      emptyText: "No guests",
+      status: [],
+    },
+  ];
+  const norm = (s) =>
+    String(s || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+  const byName = new Map();
+  for (const e of REGISTRY) for (const n of e.names) byName.set(norm(n), e);
+  const histories = new Map();
+  const parseNum = (v) => {
+    const m = String(v)
+      .replace(/,/g, "")
+      .match(/-?\d+(?:\.\d+)?/);
+    return m ? Number.parseFloat(m[0]) : null;
+  };
+  const parseSpeed = (v) => {
+    const m = String(v).match(/([\d.]+)\s*([KMGTP]?i?B)\/s/i);
+    if (!m) return parseNum(v);
+    const p = { b: 1, kb: 1e3, mb: 1e6, gb: 1e9, kib: 1024, mib: 1024 ** 2, gib: 1024 ** 3 };
+    return Number.parseFloat(m[1]) * (p[m[2].toLowerCase()] || 1);
+  };
+  const blocks = (card) =>
+    [...card.querySelectorAll(".service-block")].map((b) => ({
+      node: b,
+      label: b.querySelector(".service-block-label")?.textContent.trim().toLowerCase() || "",
+      value: b.querySelector(".service-block-value")?.textContent.trim() || "",
+    }));
+  const draw = (svg, values) => {
+    const line = svg.querySelector(".sparkline-line");
+    const area = svg.querySelector(".sparkline-area");
+    if (!line || !area || !values.length) return;
+    const pts = values.length === 1 ? [values[0], values[0]] : values;
+    const max = Math.max(...pts, 1);
+    const coords = pts.map((v, i) => [(i * 120) / (pts.length - 1), 22 - (v / max) * 20]);
+    const d = coords.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+    line.setAttribute("d", d);
+    area.setAttribute("d", `${d} L120,24 L0,24 Z`);
+    svg.dataset.empty = "false";
+  };
+  const apply = () => {
+    for (const item of document.querySelectorAll("li.service[data-name]")) {
+      const entry = byName.get(norm(item.dataset.name));
+      const card = item.querySelector(".service-card");
+      if (!entry || !card) continue;
+      const icon = item.querySelector(".service-icon");
+      if (icon && entry.icon && !icon.querySelector(":scope > .material-service-icon")) {
+        icon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="material-service-icon" aria-hidden="true" focusable="false"><path fill="currentColor" d="${entry.icon}"></path></svg>`;
+      }
+      const bs = blocks(card);
+      if (!bs.length) continue; // widget data absent: icon only, degrade gracefully
+      for (const [label, mode] of entry.status || []) {
+        const b = bs.find((x) => x.label === label);
+        const v = b && parseNum(b.value);
+        if (!b || v === null) continue;
+        b.node.dataset.status = mode === "pos-bad" ? (v > 0 ? "bad" : "good") : v > 0 ? "good" : "bad";
+      }
+      if (entry.emptyText && entry.emptyLabels?.length) {
+        const vals = entry.emptyLabels.map((l) => bs.find((x) => x.label === l));
+        if (vals.every((b) => b && parseNum(b.value) === 0) && !card.querySelector(".service-empty-state")) {
+          const empty = document.createElement("div");
+          empty.className = "service-empty-state launchly-empty";
+          empty.textContent = entry.emptyText;
+          card.appendChild(empty);
+        }
+      }
+      if (entry.spark) {
+        const b = bs.find((x) => x.label === entry.spark);
+        const v = b && parseSpeed(b.value);
+        if (b && v !== null) {
+          let block = card.querySelector(".sparkline-block.launchly-spark");
+          if (!block) {
+            block = document.createElement("div");
+            block.className = "sparkline-block launchly-spark";
+            block.innerHTML = `<div class="sparkline-head"><span></span><strong></strong></div><svg viewBox="0 0 120 24" preserveAspectRatio="none" class="sparkline-svg" aria-hidden="true"><path class="sparkline-area"></path><path class="sparkline-line"></path></svg>`;
+            block.querySelector("span").textContent = entry.sparkLabel || entry.spark;
+            card.appendChild(block);
+          }
+          const key = norm(item.dataset.name);
+          const hist = histories.get(key) || [];
+          if (hist[hist.length - 1] !== v || hist.length < 2) hist.push(v);
+          while (hist.length > 30) hist.shift();
+          histories.set(key, hist);
+          block.querySelector("strong").textContent = b.value;
+          draw(block.querySelector("svg"), hist);
+        }
+      }
+    }
+  };
+  apply();
+  setInterval(apply, 12_000);
+  const root = document.querySelector("#inner_wrapper") || document.body;
+  let scheduled = false;
+  new MutationObserver(() => {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      apply();
+    });
+  }).observe(root, { childList: true, subtree: true });
+})();
