@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <clipPath id="body">
+      <path id="b" d="M452 160 L132 481 Q115 499 127 522 C160 590 225 655 292 675 Q318 681 336 663 L640 350 Z"/>
+    </clipPath>
+    <clipPath id="nose">
+      <path d="M416 122 Q416 108 434 104 L718 53 Q742 50 740 73 L690 365 Q683 390 662 376 L421 135 Z"/>
+    </clipPath>
+    <radialGradient id="hi"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lo"><stop offset="0" stop-color="#a82f12" stop-opacity=".5"/><stop offset="1" stop-color="#a82f12" stop-opacity="0"/></radialGradient>
+    <linearGradient id="cast" gradientUnits="userSpaceOnUse" x1="540" y1="258" x2="500" y2="298"><stop offset="0" stop-color="#4a0018" stop-opacity=".55"/><stop offset="1" stop-color="#4a0018" stop-opacity="0"/></linearGradient>
+    <linearGradient id="round" gradientUnits="userSpaceOnUse" x1="306" y1="306" x2="498" y2="498">
+      <stop offset="0" stop-color="#7a0028" stop-opacity=".22"/>
+      <stop offset=".2" stop-color="#fff" stop-opacity=".5"/>
+      <stop offset=".42" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".65" stop-color="#7a0028" stop-opacity=".08"/>
+      <stop offset=".92" stop-color="#6a0024" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#6a0024" stop-opacity=".25"/>
+    </linearGradient>
+    <linearGradient id="cone" gradientUnits="userSpaceOnUse" x1="470" y1="80" x2="710" y2="370">
+      <stop offset="0" stop-color="#ffe77a"/>
+      <stop offset=".45" stop-color="#ffb545"/>
+      <stop offset="1" stop-color="#e65f2b"/>
+    </linearGradient>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="420" y1="120" x2="670" y2="370">
+      <stop offset="0" stop-color="#f4b63c"/>
+      <stop offset="1" stop-color="#b9431f"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M188 604 C150 622 138 652 124 680 C110 710 88 722 62 732" fill="none" stroke="#343134" stroke-width="34" stroke-linecap="round"/>
+  <path d="M184 598 C146 616 132 646 118 674 C105 701 86 715 62 725" fill="none" stroke="#8b868b" stroke-width="9" stroke-linecap="round"/>
+
+  <g clip-path="url(#body)">
+    <rect width="800" height="800" fill="#f8285a"/>
+    <path fill="#fdeee9" d="M120 135q260 118 520 146v62q-260-28-520-146zM120 280q260 118 520 146v65q-260-28-520-146zM120 426q260 118 520 146v67q-260-28-520-146zM120 582q260 118 520 146v250q-260-28-520-146z"/>
+    <rect width="800" height="800" fill="url(#round)"/>
+    <rect width="800" height="800" fill="url(#cast)"/>
+  </g>
+
+  <path fill="url(#rim)" stroke="url(#rim)" stroke-width="36" stroke-linejoin="round" d="M420 136 L708 84 L659 377 Z"/>
+  <path fill="url(#cone)" stroke="url(#cone)" stroke-width="36" stroke-linejoin="round" d="M434 122 L722 70 L673 363 Z"/>
+  <g clip-path="url(#nose)">
+    <ellipse cx="570" cy="97" rx="170" ry="30" transform="rotate(-10 570 97)" fill="url(#hi)"/>
+    <ellipse cx="710" cy="220" rx="42" ry="175" transform="rotate(10 710 220)" fill="url(#lo)"/>
+  </g>
+</svg>
